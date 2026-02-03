@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokemon Battle Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Fallback styles in case Tailwind doesn't load */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(to bottom right, #1e3a8a, #581c87, #312e81);
+      color: white;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 min-h-screen text-white">
+  <noscript>
+    <div style="padding: 20px; text-align: center;">
+      <h1>JavaScript is required for this application</h1>
+      <p>Please enable JavaScript to use the Pokemon Battle Agent.</p>
+    </div>
+  </noscript>
+  <div class="container mx-auto px-4 py-8 max-w-4xl">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-5xl font-bold mb-2">⚔️ Pokemon Battle Agent</h1>
+      <p class="text-gray-300">AI-Powered Turn-Based Battles</p>
+    </div>
+
+    <!-- Battle Setup -->
+    <div id="setup" class="bg-gray-800 bg-opacity-50 backdrop-blur rounded-xl p-6 mb-6">
+      <h2 class="text-2xl font-bold mb-4">Start a Battle</h2>
+      
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Your Pokemon -->
+        <div>
+          <h3 class="text-lg font-semibold mb-2 text-blue-300">Your Pokemon</h3>
+          <input type="text" id="myPokemon" placeholder="Pikachu" class="w-full bg-gray-700 rounded px-3 py-2 mb-2">
+          <select id="myType" class="w-full bg-gray-700 rounded px-3 py-2 mb-2">
+            <option value="electric">Electric</option>
+            <option value="fire">Fire</option>
+            <option value="water">Water</option>
+            <option value="grass">Grass</option>
+            <option value="normal">Normal</option>
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" id="myHP" placeholder="HP: 35" class="bg-gray-700 rounded px-3 py-2">
+            <input type="number" id="myAttack" placeholder="ATK: 55" class="bg-gray-700 rounded px-3 py-2">
+            <input type="number" id="myDefense" placeholder="DEF: 40" class="bg-gray-700 rounded px-3 py-2">
+            <input type="number" id="mySpeed" placeholder="SPD: 90" class="bg-gray-700 rounded px-3 py-2">
+          </div>
+        </div>
+
+        <!-- Enemy Pokemon -->
+        <div>
+          <h3 class="text-lg font-semibold mb-2 text-red-300">Enemy Pokemon</h3>
+          <input type="text" id="enemyPokemon" placeholder="Charmander" class="w-full bg-gray-700 rounded px-3 py-2 mb-2">
+          <select id="enemyType" class="w-full bg-gray-700 rounded px-3 py-2 mb-2">
+            <option value="fire">Fire</option>
+            <option value="electric">Electric</option>
+            <option value="water">Water</option>
+            <option value="grass">Grass</option>
+            <option value="normal">Normal</option>
+          </select>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" id="enemyHP" placeholder="HP: 39" class="bg-gray-700 rounded px-3 py-2">
+            <input type="number" id="enemyAttack" placeholder="ATK: 52" class="bg-gray-700 rounded px-3 py-2">
+            <input type="number" id="enemyDefense" placeholder="DEF: 43" class="bg-gray-700 rounded px-3 py-2">
+            <input type="number" id="enemySpeed" placeholder="SPD: 65" class="bg-gray-700 rounded px-3 py-2">
+          </div>
+        </div>
+      </div>
+
+      <button onclick="startBattle()" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition">
+        ⚔️ Start Battle!
+      </button>
+    </div>
+
+    <!-- Battle Interface (hidden until battle starts) -->
+    <div id="battle" class="hidden">
+      <!-- Pokemon Display -->
+      <div class="grid md:grid-cols-2 gap-6 mb-6">
+        <!-- Your Pokemon -->
+        <div class="bg-blue-900 bg-opacity-50 backdrop-blur rounded-xl p-6">
+          <h3 class="text-xl font-bold mb-2" id="myPokemonName">Pikachu</h3>
+          <p class="text-sm text-gray-300 mb-2" id="myPokemonType">Electric</p>
+          <div class="mb-2">
+            <div class="flex justify-between text-sm mb-1">
+              <span>HP</span>
+              <span id="myPokemonHP">35/35</span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-4">
+              <div id="myPokemonHPBar" class="bg-green-500 h-4 rounded-full transition-all" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="text-sm space-y-1">
+            <p>⚔️ ATK: <span id="myPokemonATK">55</span></p>
+            <p>🛡️ DEF: <span id="myPokemonDEF">40</span></p>
+            <p>⚡ SPD: <span id="myPokemonSPD">90</span></p>
+          </div>
+        </div>
+
+        <!-- Enemy Pokemon -->
+        <div class="bg-red-900 bg-opacity-50 backdrop-blur rounded-xl p-6">
+          <h3 class="text-xl font-bold mb-2" id="enemyPokemonName">Charmander</h3>
+          <p class="text-sm text-gray-300 mb-2" id="enemyPokemonType">Fire</p>
+          <div class="mb-2">
+            <div class="flex justify-between text-sm mb-1">
+              <span>HP</span>
+              <span id="enemyPokemonHP">39/39</span>
+            </div>
+            <div class="w-full bg-gray-700 rounded-full h-4">
+              <div id="enemyPokemonHPBar" class="bg-green-500 h-4 rounded-full transition-all" style="width: 100%"></div>
+            </div>
+          </div>
+          <div class="text-sm space-y-1">
+            <p>⚔️ ATK: <span id="enemyPokemonATK">52</span></p>
+            <p>🛡️ DEF: <span id="enemyPokemonDEF">43</span></p>
+            <p>⚡ SPD: <span id="enemyPokemonSPD">65</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Move Buttons -->
+      <div class="bg-gray-800 bg-opacity-50 backdrop-blur rounded-xl p-6 mb-6">
+        <h3 class="text-lg font-bold mb-3">Choose Your Move:</h3>
+        <div id="moveButtons" class="grid grid-cols-2 gap-3">
+          <!-- Moves will be populated here -->
+        </div>
+      </div>
+
+      <!-- Battle Log -->
+      <div class="bg-gray-800 bg-opacity-50 backdrop-blur rounded-xl p-6">
+        <h3 class="text-lg font-bold mb-3">Battle Log</h3>
+        <div id="battleLog" class="space-y-2 max-h-64 overflow-y-auto">
+          <p class="text-gray-400 text-sm">Battle log will appear here...</p>
+        </div>
+      </div>
+
+      <!-- New Battle Button -->
+      <button onclick="resetBattle()" class="w-full mt-6 bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 rounded-lg transition">
+        🔄 New Battle
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden text-center py-8">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-white"></div>
+      <p class="mt-4">Processing...</p>
+    </div>
+  </div>
+
+  <script>
+    // Ensure page is visible
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Page loaded successfully');
+      // Ensure body is visible
+      if (document.body) {
+        document.body.style.display = 'block';
+        document.body.style.visibility = 'visible';
+      }
+    });
+
+    // Error handling to prevent white screen
+    window.addEventListener('error', function(e) {
+      console.error('Page error:', e.error);
+      // Ensure page still renders even if there's an error
+      if (document.body) {
+        document.body.style.display = 'block';
+        document.body.style.visibility = 'visible';
+      }
+    });
+
+    const DAEMO_AGENT_ID = '696c385fd0c51e46737078b6'; // Your agent ID
+    const DAEMO_API_KEY = 'daemo_live_Nf8p0KMgzatMqOLtu4Q1724IN47vnQ5igdgkjCgWn6qIl2PB'; // Add your API key
+    const API_URL = 'https://backend.daemo.ai';
+
+    let battleState = null;
+    let myPokemonData = null; // Store initial Pokemon data for moves
+    let threadId = null; // Store thread ID to maintain context
+
+    // Default moves
+    const defaultMoves = {
+      electric: [
+        { name: 'Thunder Shock', type: 'electric', power: 40, accuracy: 100 },
+        { name: 'Quick Attack', type: 'normal', power: 40, accuracy: 100 }
+      ],
+      fire: [
+        { name: 'Ember', type: 'fire', power: 40, accuracy: 100 },
+        { name: 'Scratch', type: 'normal', power: 40, accuracy: 100 }
+      ],
+      water: [
+        { name: 'Water Gun', type: 'water', power: 40, accuracy: 100 },
+        { name: 'Tackle', type: 'normal', power: 40, accuracy: 100 }
+      ],
+      grass: [
+        { name: 'Vine Whip', type: 'grass', power: 45, accuracy: 100 },
+        { name: 'Tackle', type: 'normal', power: 40, accuracy: 100 }
+      ],
+      normal: [
+        { name: 'Tackle', type: 'normal', power: 40, accuracy: 100 },
+        { name: 'Quick Attack', type: 'normal', power: 40, accuracy: 100 }
+      ]
+    };
+
+    async function callDaemo(query) {
+      const requestBody = { 
+        query, 
+        stream: false 
+      };
+      
+      // Include threadId if we have one to maintain context
+      if (threadId) {
+        requestBody.threadId = threadId;
+      }
+      
+      const response = await fetch(`${API_URL}/agents/${DAEMO_AGENT_ID}/query`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-API-Key': DAEMO_API_KEY
+        },
+        body: JSON.stringify(requestBody)
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('API Error:', response.status, errorText);
+        throw new Error(`API request failed: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      console.log('API Response:', data);
+      
+      // Store threadId for context
+      if (data.threadId) {
+        threadId = data.threadId;
+        console.log('Thread ID:', threadId);
+      }
+      
+      return data;
+    }
+
+    async function startBattle() {
+      const myPokemon = {
+        name: document.getElementById('myPokemon').value || 'Pikachu',
+        type: document.getElementById('myType').value,
+        hp: parseInt(document.getElementById('myHP').value) || 35,
+        maxHp: parseInt(document.getElementById('myHP').value) || 35,
+        attack: parseInt(document.getElementById('myAttack').value) || 55,
+        defense: parseInt(document.getElementById('myDefense').value) || 40,
+        speed: parseInt(document.getElementById('mySpeed').value) || 90,
+        moves: defaultMoves[document.getElementById('myType').value]
+      };
+
+      const enemyPokemon = {
+        name: document.getElementById('enemyPokemon').value || 'Charmander',
+        type: document.getElementById('enemyType').value,
+        hp: parseInt(document.getElementById('enemyHP').value) || 39,
+        maxHp: parseInt(document.getElementById('enemyHP').value) || 39,
+        attack: parseInt(document.getElementById('enemyAttack').value) || 52,
+        defense: parseInt(document.getElementById('enemyDefense').value) || 43,
+        speed: parseInt(document.getElementById('enemySpeed').value) || 65,
+        moves: defaultMoves[document.getElementById('enemyType').value]
+      };
+
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('setup').classList.add('hidden');
+
+      try {
+        // Be explicit about calling the startBattle function
+        // Use a simpler query format to avoid parsing issues
+        const query = `Call startBattle function with myPokemon ${JSON.stringify(myPokemon)} and enemyPokemon ${JSON.stringify(enemyPokemon)}`;
+        
+        const result = await callDaemo(query);
+        console.log('Start battle result:', result);
+        console.log('Tool interactions:', result.toolInteractions);
+        
+        // Store initial Pokemon data for moves
+        myPokemonData = myPokemon;
+        
+        // Extract battle state from result - check toolInteractions first
+        let newBattleState = null;
+        
+        if (result.toolInteractions && result.toolInteractions.length > 0) {
+          const lastInteraction = result.toolInteractions[result.toolInteractions.length - 1];
+          if (lastInteraction.result) {
+            const functionResult = lastInteraction.result;
+            // startBattle returns { message: '...', state: {...} }
+            if (functionResult.state) {
+              newBattleState = functionResult.state;
+              console.log('Found state in toolInteraction.result.state');
+            } else if (functionResult.myPokemon || functionResult.enemyPokemon) {
+              newBattleState = functionResult;
+              console.log('Found state as direct toolInteraction.result');
+            }
+          }
+        }
+        
+        // Fallback to direct result
+        if (!newBattleState) {
+          newBattleState = result.state || result;
+        }
+        
+        battleState = newBattleState;
+        console.log('Battle state after start:', battleState);
+        
+        updateBattleUI(result);
+        
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('battle').classList.remove('hidden');
+      } catch (error) {
+        console.error('Error starting battle:', error);
+        alert('Failed to start battle. Check console for details.');
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('setup').classList.remove('hidden');
+      }
+    }
+
+    async function executeMove(moveName) {
+      // Disable move buttons during execution
+      const moveButtonsContainer = document.getElementById('moveButtons');
+      const moveButtons = moveButtonsContainer.querySelectorAll('button');
+      moveButtons.forEach(btn => {
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+        btn.style.cursor = 'not-allowed';
+      });
+      
+      document.getElementById('loading').classList.remove('hidden');
+      
+      try {
+        console.log('Executing move:', moveName);
+        // Be explicit about calling the executeMove function
+        // Use a simpler query format to avoid parsing issues
+        const query = `Call executeMove function with moveName ${moveName}`;
+        const result = await callDaemo(query);
+        console.log('Move result:', result);
+        console.log('Tool interactions:', result.toolInteractions);
+        
+        // Parse the result and update UI
+        // Check toolInteractions for function results
+        let newBattleState = null;
+        
+        if (result.toolInteractions && result.toolInteractions.length > 0) {
+          const lastInteraction = result.toolInteractions[result.toolInteractions.length - 1];
+          if (lastInteraction.result) {
+            const functionResult = lastInteraction.result;
+            // executeMove returns { state: {...}, message: '...', turnResults: [...] }
+            if (functionResult.state) {
+              newBattleState = functionResult.state;
+            } else if (functionResult.myPokemon || functionResult.enemyPokemon) {
+              newBattleState = functionResult;
+            }
+          }
+        }
+        
+        // Fallback to direct result
+        if (!newBattleState) {
+          newBattleState = result.state || result;
+        }
+        
+        if (newBattleState) {
+          battleState = newBattleState;
+        } else {
+          console.error('Could not extract battle state from result');
+          // Try to get battle state explicitly
+          try {
+            const stateResult = await callDaemo('Call the getBattleState function');
+            if (stateResult.toolInteractions && stateResult.toolInteractions.length > 0) {
+              const stateInteraction = stateResult.toolInteractions[stateResult.toolInteractions.length - 1];
+              if (stateInteraction.result) {
+                battleState = stateInteraction.result;
+              }
+            }
+          } catch (recoverError) {
+            console.error('Could not recover state:', recoverError);
+          }
+        }
+        
+        updateBattleUI(result);
+      } catch (error) {
+        console.error('Error executing move:', error);
+        console.error('Error details:', error.message, error.stack);
+        
+        // Show user-friendly error
+        const errorMsg = error.message || 'Failed to execute move. Check console for details.';
+        alert(`Error: ${errorMsg}`);
+        
+        // Try to get battle state anyway
+        try {
+          const stateResult = await callDaemo('Call getBattleState function');
+          if (stateResult && stateResult.toolInteractions && stateResult.toolInteractions.length > 0) {
+            const stateInteraction = stateResult.toolInteractions[stateResult.toolInteractions.length - 1];
+            if (stateInteraction.result) {
+              updateBattleUI(stateResult);
+            }
+          }
+        } catch (stateError) {
+          console.error('Could not recover battle state:', stateError);
+        }
+      } finally {
+        // Always hide loading and re-enable buttons
+        document.getElementById('loading').classList.add('hidden');
+        moveButtons.forEach(btn => {
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          btn.style.cursor = 'pointer';
+        });
+      }
+    }
+
+    function updateBattleUI(result) {
+      console.log('Updating UI with:', result);
+      
+      // Daemo response is in result.response (contains the AI's text response)
+      // We need to extract the actual battle state from tool interactions
+      
+      let state = null;
+      
+      // Try to find the battle state in tool interactions
+      if (result && result.toolInteractions && result.toolInteractions.length > 0) {
+        const lastTool = result.toolInteractions[result.toolInteractions.length - 1];
+        if (lastTool.result) {
+          try {
+            state = typeof lastTool.result === 'string' 
+              ? JSON.parse(lastTool.result) 
+              : lastTool.result;
+          } catch (e) {
+            console.error('Error parsing tool result:', e);
+          }
+        }
+      }
+      
+      // Fallback: check if result has state directly
+      if (!state && result && result.state) {
+        state = result;
+      }
+      
+      // Fallback: use global battleState if available
+      if (!state && battleState) {
+        state = battleState;
+      }
+      
+      if (!state || !state.state) {
+        console.warn('Could not find battle state in response');
+        console.warn('Result structure:', result);
+        return;
+      }
+      
+      battleState = state.state;
+      const { myPokemon, enemyPokemon, battleLog, turn } = battleState;
+      
+      // Update Your Pokemon
+      document.getElementById('myPokemonName').textContent = myPokemon.name;
+      document.getElementById('myPokemonType').textContent = myPokemon.type.charAt(0).toUpperCase() + myPokemon.type.slice(1);
+      document.getElementById('myPokemonHP').textContent = `${myPokemon.hp}/${myPokemon.maxHp}`;
+      document.getElementById('myPokemonATK').textContent = myPokemon.attack;
+      document.getElementById('myPokemonDEF').textContent = myPokemon.defense;
+      document.getElementById('myPokemonSPD').textContent = myPokemon.speed;
+      
+      const myHPPercent = (myPokemon.hp / myPokemon.maxHp) * 100;
+      const myHPBar = document.getElementById('myPokemonHPBar');
+      myHPBar.style.width = `${myHPPercent}%`;
+      myHPBar.className = `h-4 rounded-full transition-all ${
+        myHPPercent > 50 ? 'bg-green-500' : myHPPercent > 25 ? 'bg-yellow-500' : 'bg-red-500'
+      }`;
+      
+      // Update Enemy Pokemon
+      document.getElementById('enemyPokemonName').textContent = enemyPokemon.name;
+      document.getElementById('enemyPokemonType').textContent = enemyPokemon.type.charAt(0).toUpperCase() + enemyPokemon.type.slice(1);
+      document.getElementById('enemyPokemonHP').textContent = `${enemyPokemon.hp}/${enemyPokemon.maxHp}`;
+      document.getElementById('enemyPokemonATK').textContent = enemyPokemon.attack;
+      document.getElementById('enemyPokemonDEF').textContent = enemyPokemon.defense;
+      document.getElementById('enemyPokemonSPD').textContent = enemyPokemon.speed;
+      
+      const enemyHPPercent = (enemyPokemon.hp / enemyPokemon.maxHp) * 100;
+      const enemyHPBar = document.getElementById('enemyPokemonHPBar');
+      enemyHPBar.style.width = `${enemyHPPercent}%`;
+      enemyHPBar.className = `h-4 rounded-full transition-all ${
+        enemyHPPercent > 50 ? 'bg-green-500' : enemyHPPercent > 25 ? 'bg-yellow-500' : 'bg-red-500'
+      }`;
+      
+      // Update Move Buttons
+      const moveButtons = document.getElementById('moveButtons');
+      moveButtons.innerHTML = '';
+      myPokemon.moves.forEach(move => {
+        const button = document.createElement('button');
+        button.className = 'bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition';
+        button.innerHTML = `
+          <div class="text-left">
+            <div class="font-bold">${move.name}</div>
+            <div class="text-xs opacity-75">${move.type} | PWR: ${move.power} | ACC: ${move.accuracy}%</div>
+          </div>
+        `;
+        button.onclick = () => executeMove(move.name);
+        
+        // Disable if battle is over
+        if (myPokemon.hp === 0 || enemyPokemon.hp === 0) {
+          button.disabled = true;
+          button.className = 'bg-gray-600 text-gray-400 font-bold py-3 px-4 rounded-lg cursor-not-allowed';
+        }
+        
+        moveButtons.appendChild(button);
+      });
+      
+      // Update Battle Log
+      const battleLogEl = document.getElementById('battleLog');
+      battleLogEl.innerHTML = '';
+      battleLog.forEach(log => {
+        const p = document.createElement('p');
+        p.className = 'text-sm py-1 border-b border-gray-700';
+        p.textContent = log;
+        battleLogEl.appendChild(p);
+      });
+      
+      // Scroll to bottom of log
+      battleLogEl.scrollTop = battleLogEl.scrollHeight;
+      
+      // Check if battle is over
+      if (myPokemon.hp === 0 || enemyPokemon.hp === 0) {
+        const winner = myPokemon.hp > 0 ? myPokemon.name : enemyPokemon.name;
+        setTimeout(() => {
+          alert(`🏆 ${winner} wins!`);
+        }, 500);
+      }
+    }
+
+    function resetBattle() {
+      document.getElementById('battle').classList.add('hidden');
+      document.getElementById('setup').classList.remove('hidden');
+      battleState = null;
+      myPokemonData = null;
+      threadId = null; // Reset thread ID for new battle
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment (do not commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Build output
+dist/
+build/
+
+# Logs and runtime
+*.log
+npm-debug.log*
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Optional
+*.tsbuildinfo
